@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.8] - 2026-11-30
+
+### Fixed
+
+- With Filament 5.12.1, when someone else deleted a row while you had its "Open record" window open, saving closed the window without telling you anything. It now says "This record no longer exists. Someone else may have deleted it." again, closes the window and reloads the rows.
+- With Filament 5.12.1, "Open record" did nothing when the sheet sits on a page of a resource that has an edit or view page (Filament gave the window the edit or view page's URL and no longer opens a window for it). The record always opens in its window now.
+
 ## [1.11.7] - 2026-11-28
 
 ### Fixed
