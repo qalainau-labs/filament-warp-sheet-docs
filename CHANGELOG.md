@@ -5,7 +5,12 @@ All notable changes to `qalainau/filament-warp-sheet` will be documented in this
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.11.9] - 2026-11-30
+
+### Fixed
+
+- **`whenIdle()` now waits for autosave and for a search you just typed**: with `autosave()`, `whenIdle()` resolved during the pause before the save (1.5 seconds by default), so a browser test that checked the database after `whenIdle()` read the old value. The toolbar search, the find bar and the column filter's option search also resolved before they had run. `whenIdle()` now waits for a pending autosave (not while you are still typing in a cell or filling a new row, which autosave also waits for) and for the debounce of a field you just typed into.
+- With Filament 5.12, clicking inside the filters dropdown showed the JavaScript error "rememberActionFocus is not defined" in the browser console (Filament renamed that function). It works with every supported Filament version again.
 
 ## [1.11.8] - 2026-11-30
 
