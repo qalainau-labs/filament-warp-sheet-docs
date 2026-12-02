@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.1] - 2026-12-02
+
+### Fixed
+
+- Saving now writes through the query builder (`update()`) instead of raw SQL statements, on every database. Apps that watch writes by overriding the query builder that the database connection returns (for example an audit log of who changed what) now see the sheet's saves. Rows that change the same columns are still written in one `UPDATE` statement on MySQL, MariaDB and PostgreSQL.
+
 ## [1.12.0] - 2026-12-01
 
 ### Added
