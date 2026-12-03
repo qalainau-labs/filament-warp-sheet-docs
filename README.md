@@ -396,6 +396,28 @@ $sheet
 
 Views are stored per tenant when the panel has tenancy (see [Multi-tenancy](#multi-tenancy)).
 
+#### Dependent select columns
+
+Use `dependsOn()` when the choices depend on another column in the same row, such as country → city:
+
+```php
+Columns\Select::make('country')->options(['JP' => 'Japan', 'US' => 'United States', 'FR' => 'France']),
+Columns\Select::make('city')->dependsOn('country', fn (?string $country): array => $citiesByCountry[$country] ?? []),
+```
+
+For a `belongsTo` relationship, narrow the existing options query (including its global scopes, tenant scope and `modifyQueryUsing` conditions):
+
+```php
+Columns\Select::make('city_id')->relationship('city', 'name')
+    ->dependsOn('country_id', fn (Builder $query, $country_id) => $query->where('country_id', $country_id)),
+```
+
+A closure parameter named `$query` receives the relationship query; every other parameter receives the parent cell's value, regardless of its name. For an array select, return a value → label array. For a relationship, modify the query; the return value is ignored. Choices are fetched from the server using the row's current parent value, including unsaved edits. Pasted labels are resolved within that parent's choices.
+
+Changing the parent clears the child in the same undo step, unless the same operation also supplies the child (for example, pasting or duplicating a whole row). The server also validates the combination, including requests that change only the parent. Dependent children are excluded from bulk editing; bulk editing a parent clears its children in the same save.
+
+The parent must be a column in the same sheet. An empty parent requires an empty child and produces no choices. `MultiSelect` does not support `dependsOn()`.
+
 #### Preset views
 
 Give everyone the same ready-made views from code — for example, open an order sheet on the orders that have not shipped yet. Presets are listed first in "Views", nobody can delete them, and they also work with `savedViews(false)` and on pages that allow guests.
@@ -491,6 +513,40 @@ It needs a form on the resource. Turn it off with `$sheet->recordModal(false)`.
 ### Adding and deleting rows
 
 `->creatable()` adds an "Add row" button and `->deletable()` a "Delete rows" button. New rows are validated against every column's rules, so `required` works; columns the user left empty get the database default. Deleted rows are struck through until the save.
+
+### Duplicating rows
+
+Use duplication to add rows similar to existing ones:
+
+```php
+Sheet::make()->creatable()->duplicatable(except: ['sku'])
+```
+
+Select cells in the rows to copy, then use **Duplicate** beside **Add row**, or the existing right-click menu. You can duplicate up to 100 rows at once. Each copy appears immediately below its source as an unsaved new row; one Undo removes the whole duplication.
+
+Use `except` for unique columns or values that must not be copied. Saved rows are read on the server with excluded columns removed, so excluded values outside the visible viewport are not copied either. Unsaved rows use their current browser values. Saving uses the normal row creation path, including creation permissions and validation.
+
+### Reordering rows
+
+Use a saved order for display positions, menu items or workflow steps:
+
+```php
+Sheet::make()->reorderable('sort_order')
+// Largest value first:
+Sheet::make()->reorderable('sort_order', direction: 'desc')
+```
+
+The column must be an integer attribute on the model's own table. It need not be included in `columns()`. The default column is `sort`; `reorderable(null)` turns the feature off. Sheets that do not opt in keep their existing behavior and payload.
+
+Click **Reorder rows** to sort by that column in the configured direction and remove grouping. Click again to return to the previous sorting and grouping. Reordering is available only with that exact sort and no grouping; search and column filters may remain active.
+
+Hover over or focus a row number and drag the six-dot handle with a mouse or touch. A line shows the insertion point; the sheet scrolls near its top and bottom edges. Escape cancels the drag. Alt+Shift+↑/↓ moves the current row one place; a contiguous selection moves together. Unsaved new rows cannot be dragged or used as a drop target and keep their position.
+
+The order is one unsaved change, with Undo, Redo, Review and Discard support. Save (or autosave) writes the smallest changed span of saved rows, after all other changes, in the same transaction. Existing order values are redistributed among those rows, ascending or descending as configured. If those values contain ties or nulls, the server renumbers from the earliest value onward, preserving the order of rows outside the requested span. This can update order numbers on rows outside the current search or filters; their update policies are not checked because their relative order is preserved. Tenant, relation parent and sheet query conditions still apply.
+
+New rows without an order value receive the maximum value in the sheet query plus one, increasing for each new row (at the beginning when descending). An explicit value is kept. Duplication copies the original order value too; the resulting tie is resolved on the next reorder.
+
+The server accepts 2–10,000 distinct integer or string keys, checks every requested row through the sheet query and its edit policy, and refuses the entire save if any row is unavailable or cannot be edited. Model events and audit logging follow the normal save settings.
 
 ### Saving
 
@@ -1129,6 +1185,7 @@ Things to know:
 | Arrow keys, Tab, Enter | Move the cursor |
 | Ctrl/Cmd + arrow keys | Jump to the first or last row or column |
 | Shift + movement | Extend the selection |
+| Alt + Shift + ↑ / ↓ | Move the current row or contiguous selection when reordering is active |
 | Typing | Replace the cell |
 | F2 / double-click | Edit the cell |
 | Escape | Cancel editing |

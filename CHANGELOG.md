@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-03
+
+### Added
+
+- `Sheet::reorderable()` adds drag and keyboard row ordering, undoable unsaved changes, transactional scoped saves and automatic order values for new rows.
+
+- `Sheet::duplicatable(except: [...])` copies up to 100 selected rows into unsaved new rows using the toolbar or right-click menu, with server authorization and excluded columns.
+
+- `Select::dependsOn()` filters choices by another column in the same row, with server validation, parent-aware label conversion and automatic child clearing.
+
+- When Warp Audit is installed, saving the sheet or a bulk edit is recorded as one named operation (`warp-sheet.save`) instead of many separate changes.
+
 ## [1.12.1] - 2026-12-02
 
 ### Fixed
