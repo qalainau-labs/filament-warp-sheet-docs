@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.13.1] - 2026-12-04
+
+### Fixed
+
+- Columns that show a relationship with many records (`Text::make('products.sku')`) now list the values in the order of the related records' keys, unless the relationship defines its own `orderBy()`. On PostgreSQL the order could change after a related record was updated ("B, A" instead of "A, B").
+
+### Changed
+
+- The pressed "Reorder rows" button now uses the primary color (outline and light fill) instead of Filament's gray pressed fill, which looked the same as a disabled button.
+
+- The Save button keeps its width: the number of unsaved changes is shown as a badge on the button instead of growing the label to "Save 3 changes" (screen readers still hear "Save 3 changes"). With many toolbar buttons, the longer label pushed Save onto a new line and moved the sheet down.
+
+- The row order entry in the review panel reads "Row order: 3 rows change position" instead of "Row order (3 rows)": one move counts as one change, and the number is the rows whose position changes (the moved row and the rows it pushes aside).
+
 ## [1.13.0] - 2026-12-03
 
 ### Added
