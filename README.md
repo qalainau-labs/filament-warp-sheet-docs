@@ -678,6 +678,11 @@ Only the cells whose values differ become changes, so the user can review them (
 
 An exported file can be imported again unchanged, so "export, edit in Excel, import" is a round trip. 100,000 rows take a few seconds.
 
+**Title rows above the header.** Files exported from other systems often start with a title ("Northside products"), an export date and a blank row before the real header. The sheet looks at the first 20 rows that have values and uses the one whose cells match the most sheet columns (by name or label, or the import key) as the header; the rows above it are skipped, and the import message says which row was read as the header ("Headings were read from row 4"). There is nothing to configure. If no row matches any column, the first row is the header, as before.
+
+- Rows *below* the header are all read as data, including a total row at the bottom. A total row usually has no key, so in a `creatable()` sheet it becomes a new row: check the review panel before saving, or delete the total row from the file.
+- A row is chosen only when it matches more columns than the rows above it, so a data value that happens to equal a column label does not move the header.
+
 ### Widgets and relation managers
 
 A sheet can also be a dashboard widget or a relation manager. The `sheet()` method is the same; each sheet on a page has its own search, filters, views and unsaved changes. When one sheet saves (also through bulk edit or the record form), the other sheets on the page that show the same model reload their rows; their unsaved changes stay.
@@ -1202,6 +1207,24 @@ On a tablet, drag a finger to scroll, tap a cell to select it, tap it twice to e
 
 Drag the small square at the bottom-right corner of the selection (the fill handle) to extend it in any direction, as in Excel: two or more numbers, dates or texts ending in a number (`Item 1`, `SKU-009`) with an even step continue as a series, a single date or numbered text counts up by one, and anything else is repeated.
 
+**Show these keys to your users (opt-in).** Call `->warpShortcutHelp()` on the panel (in your `PanelProvider`).
+Then `?` opens a list of the keys that work on the current page, in the user's language, grouped by the Warp
+components on that page. It does nothing while someone is typing in a field, and Esc closes it.
+With several Warp plugins installed there is still one list. Without the call, pages are unchanged.
+
+```php
+return $panel
+    // ...
+    ->warpShortcutHelp(); // or ->warpShortcutHelp(fn (): bool => auth()->user()->prefers_shortcuts)
+```
+
+Add your own keys to the list with two attributes on any element of the page (`Mod` is ⌘ on a Mac and Ctrl elsewhere,
+`/` separates alternatives):
+
+```blade
+<x-filament::button wire:click="save" data-warp-shortcut="Mod+S" data-warp-shortcut-label="{{ __('Save') }}">
+```
+
 ## Limitations
 
 - Warp Sheet is a page for whole resources. For rows inside a form, use a repeater.
@@ -1210,6 +1233,18 @@ Drag the small square at the bottom-right corner of the selection (the fill hand
 - New rows are saved one by one through Eloquent, to get their primary keys.
 
 ## Troubleshooting
+
+### `php artisan warp:doctor`
+
+If something does not work after installing or updating, run:
+
+```bash
+php artisan warp:doctor
+```
+
+It checks every Warp plugin in your app at once and changes nothing: the installed versions and whether Filament and Livewire meet each plugin's minimum, whether `php artisan filament:assets` was run after the last update, whether all Warp migrations have run, saved rows that a tenant panel cannot see, and the queue (the `sync` driver, failed Warp jobs). It exits with code 1 when it finds an error, so you can also run it after a deploy. Add `--json` for a machine-readable report. `php artisan about` also shows a short "Warp" section (versions and assets).
+
+When you contact support, please paste the output.
 
 **Nothing is drawn.** Run `php artisan filament:assets` after installing or updating, and check that the page shows no JavaScript errors.
 
@@ -1245,3 +1280,40 @@ Ask a question or report a bug at https://warpui.com/support?plugin=sheet. Do no
 ## License
 
 Warp Sheet is commercial software. See [LICENSE.md](LICENSE.md) for the license terms.
+
+## Other audit packages (owen-it, spatie)
+
+During a grouped write, Warp adds hidden Laravel Context under `warp_change`:
+`['id' => string (UUID), 'source' => string, 'meta' => array]`. Metadata contains
+only scalars, null, and lists of scalars or null. The context is available while
+the operation runs, including model events, and is removed in `finally` even if
+it throws. Nested operations keep the outer operation's ID and source.
+No audit dependency is required; without a listener, this does not change your
+records or the interface.
+
+For **owen-it/laravel-auditing**, add this method to your Auditable model:
+
+```php
+public function generateTags(): array
+{
+    $change = \Illuminate\Support\Facades\Context::getHidden('warp_change');
+
+    return $change ? ['warp:'.$change['source'], 'warp-change:'.$change['id']] : [];
+}
+```
+
+For **spatie/laravel-activitylog**, add this listener in `AppServiceProvider::boot()`:
+
+```php
+\Spatie\Activitylog\Models\Activity::saving(function ($activity) {
+    if ($change = \Illuminate\Support\Facades\Context::getHidden('warp_change')) {
+        $activity->batch_uuid ??= $change['id'];
+        $activity->properties = $activity->properties->put('warp', $change);
+    }
+});
+```
+
+Laravel also copies hidden Context to queued jobs dispatched inside the operation.
+When Warp Audit is installed, the same ID is used for its `operation_key`.
+
+Sources: `warp-sheet.save`.

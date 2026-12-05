@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-05
+
+### Added
+
+- Keyboard shortcuts list (opt-in): with `$panel->warpShortcutHelp()`, pressing `?` on any page of the panel (not while typing in a field) opens one list of the keys that work there, grouped by the Warp components on the page, in the user's language. Mark your own keys with `data-warp-shortcut="Mod+S" data-warp-shortcut-label="Save"`. With several Warp plugins installed there is still one list. Without the call, pages are unchanged.
+- Grouped writes expose a hidden `warp_change` Laravel Context with a source and shared operation UUID for other audit packages (owen-it, spatie), without adding a dependency or changing default output.
+- Importing a CSV, TSV or Excel file with a title, export date or blank rows above the header now finds the header: of the first 20 rows with values, the row that matches the most sheet columns (by name, label or the import key) is the header, and the rows above it are skipped. The import message tells which row was read as the header. Before, the first row was always the header, so no column matched and every row became a new row.
+- `php artisan warp:doctor` checks the installed Warp plugins in one go without changing anything: versions, the Filament and Livewire minimums, assets that were not published with `php artisan filament:assets`, migrations that have not run, saved rows without a tenant, and the queue. `php artisan about` shows a short "Warp" section. With several Warp plugins installed there is still one command and one section.
+- Focus rings and selected states stay visible with Windows high contrast (forced colors) and the increase contrast setting: they are drawn with lines instead of colors and shadows only. Nothing changes for other users.
+
 ## [1.13.1] - 2026-12-04
 
 ### Fixed
