@@ -1207,24 +1207,6 @@ On a tablet, drag a finger to scroll, tap a cell to select it, tap it twice to e
 
 Drag the small square at the bottom-right corner of the selection (the fill handle) to extend it in any direction, as in Excel: two or more numbers, dates or texts ending in a number (`Item 1`, `SKU-009`) with an even step continue as a series, a single date or numbered text counts up by one, and anything else is repeated.
 
-**Show these keys to your users (opt-in).** Call `->warpShortcutHelp()` on the panel (in your `PanelProvider`).
-Then `?` opens a list of the keys that work on the current page, in the user's language, grouped by the Warp
-components on that page. It does nothing while someone is typing in a field, and Esc closes it.
-With several Warp plugins installed there is still one list. Without the call, pages are unchanged.
-
-```php
-return $panel
-    // ...
-    ->warpShortcutHelp(); // or ->warpShortcutHelp(fn (): bool => auth()->user()->prefers_shortcuts)
-```
-
-Add your own keys to the list with two attributes on any element of the page (`Mod` is ⌘ on a Mac and Ctrl elsewhere,
-`/` separates alternatives):
-
-```blade
-<x-filament::button wire:click="save" data-warp-shortcut="Mod+S" data-warp-shortcut-label="{{ __('Save') }}">
-```
-
 ## Limitations
 
 - Warp Sheet is a page for whole resources. For rows inside a form, use a repeater.
