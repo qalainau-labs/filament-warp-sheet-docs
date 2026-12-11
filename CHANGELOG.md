@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.1] - 2026-12-11
+
+### Fixed
+
+- Right-clicking a cell in a sheet with nothing to show in the menu (no row actions, record modal, adding, or deleting) left an empty white strip on the sheet that Escape and clicking elsewhere could not close. The menu now stays hidden when it has no items.
+- Pages written right to left (`dir="rtl"`) no longer get a 10,000px horizontal scrollbar. The hidden element used to measure tabular digits sat off screen to the left, which counts as scrollable width in RTL.
+
 ## [1.15.0] - 2026-12-07
 
 ### Added
