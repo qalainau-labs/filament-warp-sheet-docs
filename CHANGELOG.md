@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.2] - 2026-12-22
+
+### Fixed
+
+- Cell notes are now removed only for rows the save really deleted, and `afterSave()` receives only those keys in `$deleted`. A row that had left the sheet's query keeps its record and its notes. The notes of a row someone else deleted first are removed only when no row with that key exists anywhere (soft deleted rows keep theirs) and the person may delete records.
+
 ## [1.15.1] - 2026-12-11
 
 ### Fixed

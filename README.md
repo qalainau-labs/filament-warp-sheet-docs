@@ -652,7 +652,7 @@ $sheet->notes();                    // notes only
 $sheet->notes(showAuthors: true);   // also who wrote each note and when
 ```
 
-Notes are saved with the other changes, in the same transaction, and are listed in "Review" before the save. They are stored in their own table, `warp_sheet_notes` (one note per record and column), so your tables do not change: run `php artisan migrate` after updating. Only users who may edit a record (`canEdit()`) can add, change or delete its notes; everyone who can open the sheet can read them. Notes on hidden columns ([`visible()`](#columns-only-some-users-may-see)) are not sent. A new row can have notes once it is saved. Undo (Ctrl/Cmd+Z) does not undo notes; revert them in "Review". A note can be up to 2,000 characters.
+Notes are saved with the other changes, in the same transaction, and are listed in "Review" before the save. They are stored in their own table, `warp_sheet_notes` (one note per record and column), so your tables do not change: run `php artisan migrate` after updating. Only users who may edit a record (`canEdit()`) can add, change or delete its notes; everyone who can open the sheet can read them. Notes on hidden columns ([`visible()`](#columns-only-some-users-may-see)) are not sent. A new row can have notes once it is saved. Notes are removed with the rows a save deletes; the notes of a row someone else deleted first are removed only when no row with that key exists anymore (a soft deleted row keeps its notes) and the user may delete records (`canDeleteAny()`). Undo (Ctrl/Cmd+Z) does not undo notes; revert them in "Review". A note can be up to 2,000 characters.
 
 ### Export
 
@@ -768,7 +768,7 @@ Changes made outside the sheet (the record's own form, other code) are not recor
 
 ### Hooks
 
-`beforeSave()` runs at the start of the save's transaction and `afterSave()` after every record is written, in the same transaction. Use them for an audit log or to update related data. The callbacks are called through Laravel's container, so they receive services, and `afterSave()` receives the primary keys of the saved records by name:
+`beforeSave()` runs at the start of the save's transaction and `afterSave()` after every record is written, in the same transaction. Use them for an audit log or to update related data. The callbacks are called through Laravel's container, so they receive services, and `afterSave()` receives the primary keys of the saved records by name (`$deleted` holds only the rows this save deleted, not rows someone else had already deleted):
 
 ```php
 use Qalainau\FilamentWarpSheet\Exceptions\SaveAborted;
