@@ -5,7 +5,16 @@ All notable changes to `qalainau/filament-warp-sheet` will be documented in this
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.15.3] - 2026-12-25
+
+### Security
+
+- The change history (`auditLog()`) no longer keeps in plain text what is typed into attributes cast to `hashed` or `encrypted`. A `hashed` column shows only that it changed (`••••••`), also for history written before; an `encrypted` column's history is stored encrypted. **History written by 1.15.2 and earlier still holds the plain text in the `warp_sheet_changes` table: remove it with the snippet in the README, "History".**
+- An `orWhere()` or raw condition in the `query()` of a sheet no longer lets search, filters or a record key reach rows outside the query.
+
+### Fixed
+
+- With `autosave()`, a row in conflict with someone else's change is no longer saved over their value by the next automatic save. It is kept on screen until you press Save or undo it.
 
 ## [1.15.2] - 2026-12-22
 

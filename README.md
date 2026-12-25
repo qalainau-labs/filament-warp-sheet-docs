@@ -575,7 +575,7 @@ $sheet->autosave();               // 1.5 seconds after the last change
 $sheet->autosave(delay: 3000);    // or after 3 seconds
 ```
 
-An autosave is the same as pressing Save: all or nothing, with the same policies, rules, conflicts and hooks. It waits while a cell is being typed in and while the cursor is on a new row that is still being filled in, and saves once the user moves on. A change that cannot be saved (a rule fails, a conflict) is marked on its cell and is not sent again until the user changes something. The Save button still works and reads "All changes saved" once everything is in the database.
+An autosave is the same as pressing Save: all or nothing, with the same policies, rules, conflicts and hooks. It waits while a cell is being typed in and while the cursor is on a new row that is still being filled in, and saves once the user moves on. A change that cannot be saved (a rule fails, a conflict) is marked on its cell and is not sent again until the user changes something. A row someone else changed in the meantime (a conflict) is never sent by autosave, even after other rows change: the user's text stays on screen until they press Save and that save goes through (a Save refused for another cell keeps the row held), which overwrites the other person's value, or undoes the change. The Save button still works and reads "All changes saved" once everything is in the database.
 
 Cells changed while a save is on its way are kept and saved next; this is true without autosave too.
 
@@ -759,6 +759,29 @@ class ProductsRelationManager extends SheetRelationManager
 ### History
 
 `auditLog()` records every save from the sheet — including bulk edits and imports — in the `warp_sheet_changes` table, inside the save's transaction: one row per record and save, with the operation, the old and new value of each changed column, the user and the time. Right-click a row and choose "History" to see it, newest first, with column and option labels.
+
+Secret attributes are not written in plain text. For an attribute cast to `hashed` (a password), the history keeps only that the value changed (`••••••`). For an attribute with an `encrypted` cast (or an `AsEncrypted…` cast), the history is encrypted with the same key and is shown readable to the users of the sheet; `SheetChange::$changes` holds `['__warp_encrypted' => …]` in place of each value. A mutator or accessor of your own that hashes or encrypts is not detected, so do not put such a column in a sheet with `auditLog()`.
+
+Versions 1.15.2 and earlier wrote what was typed into these columns to `warp_sheet_changes` in plain text. The History window no longer shows the old text of a `hashed` column, but it stays in the table until you remove it. Run this once for each such model and column (here the `password` of `User`), for example in `php artisan tinker`:
+
+```php
+use Qalainau\FilamentWarpSheet\Models\SheetChange;
+
+SheetChange::query()->where('model_type', (new App\Models\User)->getMorphClass())->chunkById(500, function ($rows) {
+    foreach ($rows as $row) {
+        $changes = $row->changes;
+
+        if (! array_key_exists('password', $changes)) {
+            continue;
+        }
+
+        $changes['password'] = array_map(fn ($value) => $value === null ? null : '••••••', $changes['password']);
+        $row->forceFill(['changes' => $changes])->save();
+    }
+});
+```
+
+The same snippet with `password` replaced by the column removes the old plain text of an `encrypted` column. Database backups and query logs made before may still hold it, and if the typed text was a password, consider changing it.
 
 ```php
 $sheet->auditLog();
