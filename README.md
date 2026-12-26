@@ -6,7 +6,9 @@
 
 <a href="https://demo.warpui.com/sheet"><img src="https://raw.githubusercontent.com/qalainau-labs/filament-warp-sheet-docs/main/art/live-demo.png" alt="Try the live demo: demo.warpui.com/sheet" width="592"></a>
 
-Scroll through 100,000 products, paste from Excel, group by category and save every change at once at **[demo.warpui.com/sheet](https://demo.warpui.com/sheet)**. No sign-up needed; the data is reset every hour.
+Scroll through 100,000 products, paste from Excel, group by category and save every change at once at **[demo.warpui.com/sheet](https://demo.warpui.com/sheet)** (jump straight to [100,000 products](https://demo.warpui.com/sheet/demo/products) or [stock count](https://demo.warpui.com/sheet/demo/stock-count)). No sign-up needed; the data is reset every hour.
+
+See videos, pricing and license details at [warpui.com/plugins/sheet](https://warpui.com/plugins/sheet), or read [Best Filament PHP Spreadsheet Plugins (Free vs Commercial Compared)](https://warpui.com/blog/best-filament-spreadsheet-plugins).
 
 Price updates, stock counts and cleaning up a customer list usually mean exporting to Excel, fixing the file and importing it again. Warp Sheet lets your users do that work inside Filament. They see the whole query result as one sheet, move around with the keyboard, paste a block of cells from Excel or Google Sheets, and press Save. The server checks every changed record against its policy and your rules, writes everything in one transaction or nothing at all, and marks the cells that need attention.
 
@@ -81,6 +83,21 @@ The sheet is drawn on a `<canvas>`, so 100,000 rows cost no more DOM than 100. O
 | --- | --- |
 | ![The searchable dropdown of a category column](https://raw.githubusercontent.com/qalainau-labs/filament-warp-sheet-docs/main/art/select-editor.png) | ![The sheet in dark mode](https://raw.githubusercontent.com/qalainau-labs/filament-warp-sheet-docs/main/art/dark-mode.png) |
 
+## When to choose Warp Sheet
+
+Warp Sheet is a commercial Filament spreadsheet plugin for editing many records at once. If your users only download `.xlsx` or `.csv` files from a table, Filament's built-in export action or an export package may be enough. If you only need light inline editing on a small paginated table, Filament's built-in table columns or a free open-source spreadsheet package may be enough.
+
+Choose Warp Sheet when your team edits large tables inside Filament instead of exporting to Excel, editing the file and importing it again:
+
+| What you need | What Warp Sheet does |
+| --- | --- |
+| Work on many rows without pages | Draws the grid on a `<canvas>` (measured at 100,000 products) and loads rows in 200-row chunks as you scroll |
+| Paste ranges from Excel or Google Sheets | Pastes blocks of cells straight into the sheet, parsing locale numbers, dates and select labels, with fill handle and undo/redo |
+| Save all changes safely | Checks every changed record against your policies and rules in one transaction, merges edits when another user changed different columns on the same row, and stops to show both values when they changed the same column |
+| Tenancy and release test records | Follows Filament tenancy and policies, with public automated test results for each release |
+
+For a side-by-side comparison with free open-source alternatives, see [Best Filament PHP Spreadsheet Plugins (Free vs Commercial Compared)](https://warpui.com/blog/best-filament-spreadsheet-plugins). For a workflow walkthrough, see [Type a whole stock count into Filament, one column at a time](https://warpui.com/blog/stock-count-in-filament-sheet).
+
 ## Requirements
 
 - PHP 8.3+
@@ -90,8 +107,8 @@ The sheet is drawn on a `<canvas>`, so 100,000 rows cost no more DOM than 100. O
 
 ### Tested on
 
-Before each release, the full test suite runs on PHP 8.3, 8.4 and 8.5 × Laravel 12 and 13 × SQLite, MySQL, MariaDB and PostgreSQL, with each database at its newest and its oldest supported version: 42 combinations in all. A version is released only when every combination passes.
-[See the results for each release](https://github.com/qalainau-labs/filament-warp-sheet-docs/tree/main/test-runs).
+Before each release, the test suite runs on the combinations of PHP (8.3, 8.4, 8.5), Laravel (12, 13) and database (SQLite, MySQL, MariaDB, PostgreSQL) that the changes since the previous release can affect: every combination when database code, dependencies or the package setup changed, and fewer when only front-end files or non-database code changed. A version is released only when everything that ran passed.
+[See the results for each release](https://github.com/qalainau-labs/filament-warp-sheet-docs/tree/main/test-runs), or read [how every Warp release is tested](https://warpui.com/how-we-test).
 
 ## Installation
 

@@ -5,6 +5,12 @@ All notable changes to `qalainau/filament-warp-sheet` will be documented in this
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.15.4] - 2026-12-26
+
+### Changed
+
+- README: added direct links to the 100,000 products and stock count demos, product page and comparison guide, added a "When to choose Warp Sheet" section, and updated "Tested on" to reflect the current release test matrix and link to `warpui.com/how-we-test`.
+
 ## [1.15.3] - 2026-12-25
 
 ### Security
