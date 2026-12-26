@@ -5,6 +5,18 @@ All notable changes to `qalainau/filament-warp-sheet` will be documented in this
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.15.5] - 2026-12-26
+
+Run `php artisan filament:assets` after this update.
+
+### Security
+
+- Row actions no longer open a link that is not http, https, mailto, tel or an address of your app.
+- Text that a spreadsheet would run as a formula is now copied from the sheet as text, with a `'` in front. Numbers, amounts and units are copied as before, and when you copy a single cell only text that starts with `=` or `@` is changed, and pasting back into Warp gives the original text.
+- The change history (`auditLog()`) now shows a value exactly as it was written, and turns back into readable text only the values of columns whose attribute your model casts as `encrypted`. This also holds for a column that you cast as `encrypted` later.
+
 ## [1.15.4] - 2026-12-26
 
 ### Changed
